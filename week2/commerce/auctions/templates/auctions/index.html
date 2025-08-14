@@ -1,0 +1,31 @@
+{% extends "auctions/layout.html" %}
+
+{% block body %}
+    <h2>Active Listings</h2>
+
+    
+{% if data %}
+<ul style="list-style: none; padding: 0;">
+    {% for entry in data %}
+        <li style="border: 1px solid #ccc; padding: 15px; margin-bottom: 10px; border-radius: 5px;">
+            <a href="{% url 'listing' entry.listing.id %}"><h3>{{ entry.listing.title }}</h3></a>
+            <p><strong>Listed by:</strong> {{ entry.listing.lister.username }}</p>
+            <p><strong>Description:</strong> {{ entry.listing.description }}</p>
+
+            <p><strong>Current Bid:</strong>
+                {% if entry.bids %}
+                    {% for bid in entry.bids %}
+                        {{ bid.amount }}
+                        {% endfor %}
+                {% else %}
+                    <li>No bids yet</li>
+                {% endif %}
+            </p>
+        </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p>No active listings at the moment.</p>
+{% endif %}
+
+{% endblock %}

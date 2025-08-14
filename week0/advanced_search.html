@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+  <title>Advanced Search</title>
+  <style>
+    .top-links { text-align: right; margin: 10px; }
+    .box      { width: 400px; margin: 50px auto; }
+    label     { display: block; margin-top: 10px; }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 5px;
+      border: 1px solid #cccccc;
+    }
+
+    input[type="submit"] {
+      margin-top: 20px;
+      padding: 5px 15px;
+      background: #246de2;
+      color: rgb(255, 255, 255);
+      border: none;
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <div class="top-links">
+    <a href="index.html">Google Search</a>
+  </div>
+
+  <div class="box">
+
+    <h1>Advanced Search</h1>
+    <form action="https://www.google.com/search" method="get" target="_blank">
+      <label>All these words:
+        <input type="text" name="as_q">
+      </label>
+      <label>This exact word or phrase:
+        <input type="text" name="as_epq">
+      </label>
+      <label>Any of these words:
+        <input type="text" name="as_oq">
+      </label>
+      <label>None of these words:
+        <input type="text" name="as_eq">
+      </label>
+      <input type="submit" value="Advanced Search">
+    </form>
+
+  </div>
+
+</body>
+</html>

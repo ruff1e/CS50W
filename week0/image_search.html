@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+  <title>Image Search</title>
+  <style>
+
+    .top-links { text-align: right; margin: 10px; }
+    .center    { text-align: center; margin-top: 80px; }
+
+    input[type="text"] {
+      width: 300px;
+      padding: 5px;
+      border-radius: 24px;
+      border: 1px solid #bbbbbb;
+    }
+
+    input[type="submit"] { margin-top: 10px; padding: 5px 15px; }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="top-links">
+    <a href="index.html">Google Search</a>
+  </div>
+
+
+  <div class="center">
+    <h1>Google Image Search</h1>
+    <form action="https://www.google.com/search" method="get" target="_blank">
+      <input type="hidden" name="tbm" value="isch">
+      <input type="text" name="q" placeholder="Search images...">
+      <br>
+      <input type="submit" value="Search Images">
+    </form>
+  </div>
+
+
+</body>
+</html>

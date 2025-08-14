@@ -1,0 +1,35 @@
+{% extends "encyclopedia/layout.html" %}
+
+{% block title %}
+    Encyclopedia
+{% endblock %}
+
+{% block body %}
+    <h1>Add a New Entry</h1>
+
+    <form action="{% url 'add_entry' %}" method="POST">
+        {% csrf_token %}
+
+        <label for="title">Title:</label><br>
+        <input
+          type="text"
+          id="title"
+          name="title"
+          placeholder="Enter Title"
+          required
+        ><br><br>
+
+        <label for="content">Content:</label><br>
+        <textarea
+          id="content"
+          name="content"
+          placeholder="Enter the content here."
+          rows="4"
+          cols="10"
+          style="resize: vertical; overflow:auto;"
+          required
+        ></textarea><br><br>
+
+        <button type="submit" class="btn btn-primary">Submit the Entry</button>
+    </form>
+{% endblock %}

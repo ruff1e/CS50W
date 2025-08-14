@@ -1,0 +1,15 @@
+{% extends "auctions/layout.html" %}
+
+
+{% block body %}
+    <h2> Listing </h2>
+
+    <p><strong>Description:</strong> {{ listing.description }}</p>
+    <p><strong>Title:</strong> {{ listing.title }}</p>
+    <p><strong>Lister:</strong> {{ listing.lister }}</p>
+    <p><strong>Category:</strong> {{ listing.category }}</p>
+    <img src="{{listing.image}}">
+
+
+
+{% endblock %}
