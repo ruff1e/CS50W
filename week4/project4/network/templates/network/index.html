@@ -1,0 +1,41 @@
+{% extends "network/layout.html" %}
+{% load static %}
+{% block body %}
+    
+
+
+
+{% if user.is_authenticated %}
+<div id="new-post">
+  <h3>New Post</h3>
+  <form id="submit-post">
+  <textarea id="post-body" rows="3" style="width: 100%;"></textarea>
+  <br />
+  <button type="submit">Post</button>
+</form>
+</div>
+{% endif %}
+
+
+
+<div id="view-followers" style="display: none;">
+</div>
+
+
+ <div id="all-posts" style="display: none;">
+ </div>
+
+
+ <div id="profile" style="display: none;">
+ </div>
+
+ 
+
+
+
+{% endblock %}
+
+{% block script %}
+    <script src="{% static 'network/network.js' %}">
+    </script>
+{% endblock %}

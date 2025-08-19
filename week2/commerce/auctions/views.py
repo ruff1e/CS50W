@@ -9,6 +9,9 @@ from django.db import models
 from django.contrib.auth.decorators import login_required
 from .models import User
 from .models import Bids
+from .models import Watchlist
+from .models import Comments
+from django.utils import timezone
 
 
 
@@ -17,10 +20,8 @@ def index(request):
     data = []
 
     for listing in listings:
-        listing_bids = Bids.objects.filter(listing=listing)
         data.append({
             "listing": listing,
-            "bids": listing_bids,
         })
 
     return render(request, "auctions/index.html", {"data": data})
@@ -95,13 +96,15 @@ def createlisting(request):
             title=title,
             description=description,
             image=image,
-            category=category
+            category=category,
+            startingbid=startingbid,
+            currentbid=startingbid,
         )
 
         Bids.objects.create(
             listing=listing,
             bidder=lister,
-            amount=startingbid,
+            amount = startingbid
         )
 
         return HttpResponseRedirect(reverse("index"))
@@ -112,30 +115,136 @@ def createlisting(request):
 def listing(request, id):
 
     listing = AuctionListings.objects.get(id=id)
+    currentuser = request.user
+    inwatchlist = Watchlist.objects.filter(items=listing, watcher=currentuser).exists()
 
-    return render(request, "auctions/listing.html", {"listing": listing})
-
-    # to do 
-    # list all the details about the item
-    # add/remove item from the watchlist
-    # bid on  the item
-    # the bid must be at least large as starting bid and must be greater than other bids
-    # if the bid doesnt work present user with error
-    # if the user is the one created the listing user should be able to close the auction.
-    # if it is closed, makes the highest bidder the winner and listing becomes inactive
-    # if a user is signed in on a closed listing page, and the user has won that auction, the page should say so.
-    # signed in users should be able to add comments on the listing page, page should show all the commetns
+    return render(request, "auctions/listing.html", {
+        "listing": listing,
+        "inWatchlist": inwatchlist,
+        "currentuser": currentuser,
+        "comments": listing.comments.all(),
 
 
-def bids(request):
-    # to do
-    # 
+        })
 
-    pass
+def endauction(request, id):
+    try:
+        listing = AuctionListings.objects.get(id=id)
+        bids = Bids.objects.filter(listing=listing)
+        highestbidder = None
+        for bid in bids:
+            if bid.amount == listing.currentbid:
+                highestbidder= bid.bidder
+
+        AuctionListings.objects.filter(id=id).update(winner=highestbidder, isactive=False)
+        return HttpResponseRedirect(reverse("watchlist"))
+    
+    except:
+        return HttpResponseRedirect(reverse("index"))
 
 
 
-def comments(request):
-    pass
 
 
+@login_required
+def watch(request):
+    try:
+        watcher = request.user
+        watchlist_items = Watchlist.objects.filter(watcher=watcher, items__isnull=False)
+
+        return render(request, "auctions/watchlist.html", {"data": watchlist_items})
+
+    except Exception as e:
+        return HttpResponse(f"Error: {e}")
+
+
+
+
+@login_required
+def watchlist(request, id):
+    if request.method == "POST":
+        item = AuctionListings.objects.get(id=id)
+        watcher = request.user
+        inwatchlist = Watchlist.objects.filter(items = item, watcher = watcher).exists()
+
+
+        if inwatchlist == False:
+            Watchlist.objects.create(
+                items = item,
+                watcher = watcher,
+                inWatchlist = True,
+            )
+
+        else :
+            Watchlist.objects.filter(items = item, watcher = watcher).delete()
+
+        return HttpResponseRedirect(reverse("index"))
+
+    return HttpResponseRedirect(reverse("index"))
+
+
+
+
+
+
+@login_required
+def bids(request, id):
+
+    if request.method == "POST":
+
+        listing = AuctionListings.objects.get(id=id)
+        newbid = float(request.POST["bid"])
+        bidder = request.user
+
+        startingbid = listing.startingbid
+        currentbid = listing.currentbid
+
+
+        if newbid > currentbid and newbid >= startingbid:
+
+            Bids.objects.create(
+                listing=listing,
+                amount=newbid,
+                bidder=bidder,
+            )
+            AuctionListings.objects.filter(id=id).update(currentbid=newbid)
+
+            return HttpResponseRedirect(reverse("index"))
+        
+        else:
+            return HttpResponse("Errorr")
+
+
+
+
+
+@login_required
+def comments(request, id):
+    if request.method == "POST":
+        listing = AuctionListings.objects.get(id=id)
+        text = request.POST.get("comment", "").strip()
+
+        if text:
+            Comments.objects.create(
+                listing=listing,
+                commenter=request.user,
+                comment=text,
+                timeofcomment=timezone.now()
+            )
+
+    return HttpResponseRedirect(reverse("listing", args=[id]))
+
+
+
+def categories(request):
+    categories = AuctionListings.objects.values_list("category", flat=True).distinct()
+    return render(request, "auctions/categories.html", {
+        "categories": categories
+    })
+
+def category(request, name):
+    listings = AuctionListings.objects.filter(category=name, isactive=True)
+    return render(request, "auctions/category.html", {
+        "category": name,
+        "listings": listings
+    })

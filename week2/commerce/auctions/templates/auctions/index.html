@@ -8,19 +8,20 @@
 <ul style="list-style: none; padding: 0;">
     {% for entry in data %}
         <li style="border: 1px solid #ccc; padding: 15px; margin-bottom: 10px; border-radius: 5px;">
+            {% if user.is_authenticated %}
+            {% if entry.listing.isactive == True %}
             <a href="{% url 'listing' entry.listing.id %}"><h3>{{ entry.listing.title }}</h3></a>
+            {% else %}
+            <p><strong>Title: </strong> {{ entry.listing.title }}</p>
+            {% endif %}
             <p><strong>Listed by:</strong> {{ entry.listing.lister.username }}</p>
             <p><strong>Description:</strong> {{ entry.listing.description }}</p>
 
-            <p><strong>Current Bid:</strong>
-                {% if entry.bids %}
-                    {% for bid in entry.bids %}
-                        {{ bid.amount }}
-                        {% endfor %}
-                {% else %}
-                    <li>No bids yet</li>
-                {% endif %}
-            </p>
+            <p><strong>Current Bid:</strong> {{ entry.listing.currentbid }}</p>
+            {% if entry.listing.isactive == False %}
+            <p><strong>The winner is:</strong> {{ entry.listing.winner }}</p>
+            {% endif %}
+            {% endif %}
         </li>
     {% endfor %}
 </ul>
